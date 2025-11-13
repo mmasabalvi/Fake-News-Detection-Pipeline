@@ -1,0 +1,5 @@
+[core]
+    remote = gdrive_remote
+['remote "gdrive_remote"']
+    url = gdrive://1LMdT3UXIH4047OUsOK7QW38KCsinskqB
+    gdrive_client_id = 436700106813-qku3qua1nl6be19ju48pibpse3b1h6v6.apps.googleusercontent.com
