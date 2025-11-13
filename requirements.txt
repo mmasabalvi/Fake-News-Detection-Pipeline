@@ -5,16 +5,7 @@ scipy
 mlflow
 dvc
 dvc[gdrive]     
-# NLP utilities (optional but useful for cleaning/stopwords)
-nltk
-
-# Plots/artifacts (e.g., confusion matrix image)
 matplotlib
-
-# Frontend (Flask app)
 Flask
-gunicorn        # optional (useful on Linux servers)
-
-# Helpers
 python-dotenv
 joblib
