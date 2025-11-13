@@ -3,7 +3,9 @@ import pickle
 import mlflow
 import mlflow.sklearn
 import pandas as pd
+from time import sleep
 from pathlib import Path
+from mlflow.tracking import MlflowClient
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import accuracy_score, f1_score, confusion_matrix
 from sklearn.pipeline import Pipeline
@@ -12,9 +14,15 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.ensemble import RandomForestClassifier
 import matplotlib.pyplot as plt
 
-DATA_PATH = "./data/processed/clean_news.csv"     # adjust if different
-MODEL_OUT = "./data/models/model.pkl"             # best model saved here
+# -------------------------------------------------------------------
+# Config
+# -------------------------------------------------------------------
+DATA_PATH = "./data/processed/clean_news.csv"      # adjust if different
+MODEL_OUT = "./data/models/model.pkl"              # best model saved here (for your Flask app)
+MODEL_NAME = "FakeNewsDetector"                    # name in MLflow Model Registry
+MLFLOW_TRACKING_URI = os.getenv("MLFLOW_TRACKING_URI", "http://127.0.0.1:5000")
 
+# -------------------------------------------------------------------
 def _plot_and_log_cm(y_true, y_pred, title):
     print(f"[{title}] Plotting confusion matrix...", flush=True)
     cm = confusion_matrix(y_true, y_pred)
@@ -64,12 +72,28 @@ def _train_one(name, pipeline, X_train, X_test, y_train, y_test, params: dict):
         _plot_and_log_cm(y_test, preds, f"{name}")
 
         print(f"[{name}] Logging model to MLflow artifacts...", flush=True)
-        mlflow.sklearn.log_model(pipeline, artifact_path=name)
+        # artifact_path=name lets us later reference runs:/<run_id>/<name>
+        mlflow.sklearn.log_model(
+            pipeline,
+            artifact_path=name,
+            input_example=[X_test.iloc[0]]  # helps infer signature
+        )
         print(f"[{name}] Run complete.", flush=True)
 
-        return {"name": name, "pipeline": pipeline, "accuracy": acc, "f1": f1}
+        return {
+            "name": name,
+            "pipeline": pipeline,
+            "accuracy": acc,
+            "f1": f1,
+            "run_id": run_id,
+            "artifact_path": name
+        }
 
 def train_model():
+    # Point to your tracking server (registry requires DB backend)
+    mlflow.set_tracking_uri(MLFLOW_TRACKING_URI)
+    print(f"MLflow tracking URI: {MLFLOW_TRACKING_URI}", flush=True)
+
     # 1) Load cleaned data
     print(f"Loading data from: {DATA_PATH}", flush=True)
     df = pd.read_csv(DATA_PATH)
@@ -120,7 +144,25 @@ def train_model():
     Path(os.path.dirname(MODEL_OUT)).mkdir(parents=True, exist_ok=True)
     with open(MODEL_OUT, "wb") as f:
         pickle.dump(best["pipeline"], f)
-    print("Save complete.", flush=True)
+    print("Local save complete.", flush=True)
+
+    # 6) Register the best run in the MLflow Model Registry and move to Production
+    print(f"Registering best run to Model Registry as '{MODEL_NAME}'...", flush=True)
+    model_uri = f"runs:/{best['run_id']}/{best['artifact_path']}"
+    reg_result = mlflow.register_model(model_uri=model_uri, name=MODEL_NAME)
+
+    # give the server a moment to create the model version
+    sleep(2)
+
+    client = MlflowClient()
+    client.transition_model_version_stage(
+        name=MODEL_NAME,
+        version=reg_result.version,
+        stage="Production",
+        archive_existing_versions=True
+    )
+    print(f"Registered {MODEL_NAME} v{reg_result.version} and transitioned to Production.", flush=True)
+    print("Done.", flush=True)
 
 if __name__ == "__main__":
     train_model()
