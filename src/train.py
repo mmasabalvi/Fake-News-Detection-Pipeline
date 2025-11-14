@@ -15,32 +15,24 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.ensemble import RandomForestClassifier
 import matplotlib.pyplot as plt
 
-# -------------------------------------------------------------------
-# Config (file paths & MLflow)
-# -------------------------------------------------------------------
-DATA_PATH = "./data/processed/clean_news.csv"      # adjust if different
-MODEL_OUT = "./data/models/model.pkl"              # best model saved here (for your Flask app)
-MODEL_NAME = "FakeNewsDetector"                    # name in MLflow Model Registry
+
+DATA_PATH = "./data/processed/clean_news.csv"     
+MODEL_OUT = "./data/models/model.pkl"              
+MODEL_NAME = "FakeNewsDetector"                   
 MLFLOW_TRACKING_URI = os.getenv("MLFLOW_TRACKING_URI", "http://127.0.0.1:5000")
-# optional: change experiment via env var
 EXPERIMENT_NAME = os.getenv("MLFLOW_EXPERIMENT_NAME", "fake-news-detection")
 
-# -------------------------------------------------------------------
-# CLI for MLproject (keeps your defaults)
-# -------------------------------------------------------------------
+# For MLproject keeping defualt hyperparameters
 def _parse_args():
     p = argparse.ArgumentParser()
-    p.add_argument("--model", default="both", choices=["lr", "rf", "both"],
-                   help="Which model(s) to run: lr, rf, or both")
+    p.add_argument("--model", default="both", choices=["lr", "rf", "both"])
     p.add_argument("--tfidf-max-features-lr", type=int, default=5000)
     p.add_argument("--lr-max-iter", type=int, default=400)
     p.add_argument("--tfidf-max-features-rf", type=int, default=7000)
     p.add_argument("--rf-n-estimators", type=int, default=200)
-    p.add_argument("--rf-max-depth", default="None",
-                   help='Use "None" for unlimited depth, or an int (e.g., 20)')
+    p.add_argument("--rf-max-depth", default="None")
     return p.parse_args()
 
-# -------------------------------------------------------------------
 def _plot_and_log_cm(y_true, y_pred, title):
     print(f"[{title}] Plotting confusion matrix...", flush=True)
     cm = confusion_matrix(y_true, y_pred)
