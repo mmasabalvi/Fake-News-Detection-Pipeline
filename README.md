@@ -169,15 +169,7 @@ Enter any headline/article text to classify as **Fake** or **Real**.
 
 ---
 
-## 📰 6. Example Fake & Real News (Exactly Matching Training Format)
-
-Your model was trained on:
-- ✔ **title**
-- ✔ **full article text (merged title + content)**
-
-So below are sample inputs formatted exactly like training data.
-
----
+## 📰 6. Example Fake & Real News
 
 ### ❌ Fake News Examples
 
@@ -254,14 +246,3 @@ python src/train.py
 python app/app.py
 ```
 
----
-
-## 🎉 8. Final Notes
-
-- The project fulfills the requirement of training **two ML models (LR, RF)**
-- Best model is selected using MLflow metrics
-- Best model is registered and loaded from MLflow Model Registry
-- Flask frontend serves predictions through a clean interface
-- Entire pipeline is fully reproducible with DVC
-
-This completes the assignment with proper MLOps structure and deliverables.
