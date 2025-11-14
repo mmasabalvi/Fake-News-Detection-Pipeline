@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Fake News Detector</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    :root { --bg:#0b1220; --card:#111a2b; --text:#e9eef7; --muted:#95a3b8; --accent:#4da3ff; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,Inter,Arial,sans-serif; background:var(--bg); color:var(--text); }
+    .wrap { max-width: 840px; margin: 40px auto; padding: 0 16px; }
+    .card { background: var(--card); border: 1px solid #1b2a44; border-radius: 14px; padding: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.25); }
+    h1 { margin: 0 0 8px; font-weight: 700; letter-spacing: .3px; }
+    p.subtitle { margin: 0 0 18px; color: var(--muted); }
+    textarea { width: 100%; min-height: 160px; padding: 12px 14px; border-radius: 10px; border: 1px solid #243756; background:#0a1426; color: var(--text); resize: vertical; }
+    .row { display:flex; gap:12px; align-items:center; margin-top:12px; }
+    .btn { appearance:none; border:none; padding:10px 16px; border-radius:10px; font-weight:600; cursor:pointer; }
+    .btn-primary { background: var(--accent); color:#041021; }
+    .btn-secondary { background:#1a2a47; color: var(--text); }
+    .result { margin-top: 16px; padding: 12px 14px; border-radius: 10px; background:#0a172b; border:1px solid #2a426e; }
+    .pill { display:inline-block; padding:6px 10px; border-radius:999px; font-weight:700; }
+    .pill.fake { background:#34202a; color:#ff7a99; border:1px solid #5d3043; }
+    .pill.real { background:#1c2f20; color:#7dff9c; border:1px solid #2b5f39; }
+    .flash { margin-bottom:12px; padding:10px 12px; border-radius:10px; border:1px solid #5a2a2a; background:#2b1414; color:#ffb0b0; }
+    footer { margin: 24px 0 0; color: var(--muted); font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>Fake News Detector</h1>
+      <p class="subtitle">Enter a news headline or short article and get a prediction using the Production model from MLflow Registry.</p>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="flash">{{ message }}</div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      <form method="POST" action="/predict">
+        <label for="news_text">News text</label>
+        <textarea id="news_text" name="news_text" placeholder="Paste headline or text here...">{{ input_text }}</textarea>
+
+        <div class="row">
+          <button class="btn btn-primary" type="submit">Predict</button>
+          <button class="btn btn-secondary" type="reset">Clear</button>
+        </div>
+      </form>
+
+      {% if prediction %}
+        <div class="result">
+          Prediction:
+          {% if prediction == "Real" %}
+            <span class="pill real">Real</span>
+          {% else %}
+            <span class="pill fake">Fake</span>
+          {% endif %}
+        </div>
+      {% endif %}
+
+      <footer>
+        Model: <code>{{ "{{" }} env('MODEL_NAME', 'FakeNewsDetector') {{ "}}" }}</code> • Loaded from MLflow Registry (Production)
+      </footer>
+    </div>
+  </div>
+</body>
+</html>
