@@ -5,12 +5,12 @@ conda_env: conda.yaml
 entry_points:
   train:
     parameters:
-      model: {type: str, default: "both"}         # "lr", "rf", or "both"
+      model: {type: str, default: "both"}        # "lr", "rf", or "both"
       tfidf_max_features_lr: {type: int, default: 5000}
       lr_max_iter: {type: int, default: 400}
       tfidf_max_features_rf: {type: int, default: 7000}
       rf_n_estimators: {type: int, default: 200}
-      rf_max_depth: {type: str, default: "None"}  # pass "None" to keep None
+      rf_max_depth: {type: str, default: "None"} 
     command: >
       python src/train.py
       --model {model}

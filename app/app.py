@@ -6,17 +6,14 @@ import string
 from flask import Flask, render_template, request, redirect, url_for, flash
 import mlflow
 import mlflow.pyfunc
-import numpy as np
 
-# --------------------------------------------------
-# Config
-# --------------------------------------------------
-MODEL_NAME = os.getenv("MODEL_NAME", "FakeNewsDetector")
+
+MODEL_NAME_FULL = os.getenv("MODEL_NAME", "FakeNewsDetector")
+MODEL_NAME_TITLES = MODEL_NAME_FULL + "_Titles"         
 MLFLOW_TRACKING_URI = os.getenv("MLFLOW_TRACKING_URI", "http://127.0.0.1:5000")
 
-# --------------------------------------------------
-# Text cleaning – mirror preprocess_data.py
-# --------------------------------------------------
+WORD_THRESHOLD = 100
+
 _URL_RE = re.compile(r"https?://\S+|www\.\S+", flags=re.IGNORECASE)
 _HTML_TAG_RE = re.compile(r"<[^>]+>")
 _MULTI_SPACE_RE = re.compile(r"\s+")
@@ -42,8 +39,6 @@ def fix_mojibake(s: str) -> str:
     return s
 
 def clean_text(text: str) -> str:
-    """Same spirit as training preprocessing: unescape, fix mojibake, strip urls/html,
-    lowercase, remove punctuation, collapse whitespace."""
     if not isinstance(text, str):
         return ""
     text = html.unescape(text)
@@ -56,92 +51,108 @@ def clean_text(text: str) -> str:
     return text
 
 # --------------------------------------------------
-# Flask app + model load from MLflow Registry
+# Flask app + model loading
 # --------------------------------------------------
 app = Flask(__name__)
-app.secret_key = os.getenv("FLASK_SECRET_KEY", "dev-secret")  # needed for flash()
+app.secret_key = os.getenv("FLASK_SECRET_KEY", "dev-secret")
 
 mlflow.set_tracking_uri(MLFLOW_TRACKING_URI)
-MODEL_URI = f"models:/{MODEL_NAME}/Production"
 
+FULL_MODEL_URI = f"models:/{MODEL_NAME_FULL}/Production"
+TITLE_MODEL_URI = f"models:/{MODEL_NAME_TITLES}/Production"
+
+print("\n=== Loading models from MLflow Registry ===")
+print(f"Full-text model:   {FULL_MODEL_URI}")
+print(f"Title-only model:  {TITLE_MODEL_URI}\n")
+
+# Load full model
 try:
-    # Load the Production model from registry
-    print(f"Loading model from MLflow Registry: {MODEL_URI}")
-    model = mlflow.pyfunc.load_model(MODEL_URI)
-    model_loaded_ok = True
-    print("Model loaded successfully.")
+    model_full = mlflow.pyfunc.load_model(FULL_MODEL_URI)
+    model_full_ok = True
+    print("Loaded full-text model OK.")
 except Exception as e:
-    model = None
-    model_loaded_ok = False
-    load_error = str(e)
-    print(f"Failed to load model from MLflow Registry: {load_error}")
+    model_full = None
+    model_full_ok = False
+    full_model_error = str(e)
+    print(f"ERROR loading full-text model: {full_model_error}")
+
+# Load title model
+try:
+    model_titles = mlflow.pyfunc.load_model(TITLE_MODEL_URI)
+    model_titles_ok = True
+    print("Loaded title-only model OK.")
+except Exception as e:
+    model_titles = None
+    model_titles_ok = False
+    title_model_error = str(e)
+    print(f"ERROR loading title-only model: {title_model_error}")
+
+print("====================================================\n")
+
+# --------------------------------------------------
+# Helper: choose model based on length
+# --------------------------------------------------
+def select_model(cleaned_text: str):
+    word_count = len(cleaned_text.split())
+
+    if word_count < WORD_THRESHOLD:
+        print(f"Using TITLE-ONLY model (words={word_count})")
+        return model_titles, model_titles_ok, "title"
+    else:
+        print(f"Using FULL-TEXT model (words={word_count})")
+        return model_full, model_full_ok, "full"
 
 # --------------------------------------------------
 # Routes
 # --------------------------------------------------
 @app.route("/", methods=["GET"])
 def index():
-    if not model_loaded_ok:
-        flash(f"Failed to load model from MLflow Registry at '{MODEL_URI}'. Error: {load_error}", "error")
+    if not (model_full_ok or model_titles_ok):
+        flash("Error loading MLflow models. Please check MLflow server.", "error")
     return render_template("index.html", prediction=None, input_text="")
 
 @app.route("/predict", methods=["POST"])
 def predict():
-    if not model_loaded_ok:
-        flash("Model not available. Check MLflow server/registry and MODEL_NAME.", "error")
-        return redirect(url_for("index"))
-
     raw_text = request.form.get("news_text", "").strip()
+
     if not raw_text:
         flash("Please enter some text.", "warning")
         return redirect(url_for("index"))
 
-    # Clean text to align with training preprocessing
     cleaned = clean_text(raw_text)
+
     if not cleaned:
-        flash("Text became empty after cleaning. Please enter more meaningful content.", "warning")
+        flash("Text became empty after cleaning. Add more meaningful content.", "warning")
+        return redirect(url_for("index"))
+
+    # Select appropriate model
+    model, ok, model_type = select_model(cleaned)
+
+    if not ok:
+        if model_type == "title":
+            flash(f"Title-only model unavailable: {title_model_error}", "error")
+        else:
+            flash(f"Full-text model unavailable: {full_model_error}", "error")
         return redirect(url_for("index"))
 
     try:
-        # Ensure input shape is [text], not text-as-characters
         X = [cleaned]
-
-        # Get prediction and probabilities (for debugging)
         pred = model.predict(X)[0]
 
-        # Not all sklearn classifiers expose predict_proba in pyfunc mode,
-        # but most do – handle gracefully.
-        probs = None
-        try:
-            # if underlying model is sklearn Pipeline, this usually works:
-            if hasattr(model, "predict_proba"):
-                probs = model.predict_proba(X)[0]
-            elif hasattr(model._model_impl, "predict_proba"):
-                probs = model._model_impl.predict_proba(X)[0]
-        except Exception:
-            probs = None
-
-        if probs is not None:
-            print(f"DEBUG: probs -> Fake={probs[0]:.4f}, Real={probs[1]:.4f}")
-        else:
-            print("DEBUG: predict_proba not available; only class prediction logged.")
-
         label_map = {0: "Fake", 1: "Real"}
-        try:
-            label = label_map.get(int(pred), str(pred))
-        except Exception:
-            label = str(pred)
+        label = label_map.get(int(pred), str(pred))
 
-        return render_template("index.html", prediction=label, input_text=raw_text)
+        return render_template(
+            "index.html",
+            prediction=label,
+            input_text=raw_text
+        )
 
     except Exception as e:
         print(f"Inference error: {e}")
         flash(f"Inference error: {e}", "error")
         return redirect(url_for("index"))
 
+
 if __name__ == "__main__":
-    # Example:
-    #   set MLFLOW_TRACKING_URI=http://127.0.0.1:5000
-    #   set MODEL_NAME=FakeNewsDetector
-    #   python app/app.py
     app.run(host="0.0.0.0", port=int(os.getenv("PORT", 8000)), debug=True)
