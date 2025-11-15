@@ -176,20 +176,20 @@ Enter any headline/article text to classify as **Fake** or **Real**.
 #### **Fake Example 1**
 
 **Title:**  
-`Scientists claim secret NASA mission discovered a second moon orbiting Earth`
+`May Brexit offer would hurt, cost EU citizens - EU parliament`
 
 **Full Article Text:**  
-`A viral social media post alleges that NASA has confirmed the discovery of a second hidden moon that has been orbiting Earth for centuries. According to the post, the "shadow moon" was kept secret from the public to avoid panic. The article includes unverified images and quotes from anonymous researchers. NASA has made no official statement and experts say such an object would have already been detected decades ago.`
+`BRUSSELS (Reuters) - British Prime Minister Theresa May s offer of  settled status  for EU residents is flawed and will leave them with fewer rights after Brexit, the European Parliament s Brexit coordinator said on Tuesday. A family of five could face a bill of 360 pounds to acquire the new status, Guy Verhofstadt told May s Brexit Secretary David Davis in a letter seen by Reuters    a very significant amount for a family on low income . Listing three other concerns for the EU legislature, which must approve any treaty on the March 2019 exit, Verhofstadt told Davis:  Under your proposals, EU citizens will definitely notice a deterioration of their status as a result of Brexit. And the Parliament s aim all along has been that EU citizens, and UK citizens in the EU-27, should notice no difference.  Verhofstadt, a former Belgian prime minister, wrote in response to Davis, who had written to him after Parliament complained last week that there remained  major issues  to be settled on the rights of the 3 million EU citizens in Britain. On Tuesday, he told reporters that Parliament was determined that expatriates should not become  victims of Brexit . May had unveiled more details last week of a system aimed at giving people already in Britain a quick and cheap way of asserting their rights to stay there indefinitely. The issue, along with how much Britain owes and the new EU-UK border across Ireland, is one on which the EU wants an outline agreement before opening talks on the future of trade. Verhofstadt said lawmakers were not dismissing British efforts to streamline applications but saw flaws in the nature of  settled status  itself. As well as the cost, which is similar to that of acquiring a British passport, he cited three others: - Europeans should simply  declare  a whole household resident, without needing an  application  process; the burden of proof should be on the British authorities to deny them rights. - more stringent conditions on criminal records could mean some EU residents, including some now with permanent resident status, being deported for failing to gain  settled status . - EU residents would lose some rights to bring relatives to Britain as the new status would give them the same rights as British people, who now have fewer rights than EU citizens.  `
 
 ---
 
 #### **Fake Example 2**
 
 **Title:**  
-`Government approves mandatory microchip implants for all citizens starting next year`
+`U.N. seeks humanitarian pause in Sanaa where streets "battlegrounds"`
 
 **Full Article Text:**  
-`A widely shared article claims the federal government has passed a hidden law requiring all citizens to receive microchip implants by next year. The article references unnamed officials and contains fabricated legal documents. Government representatives have publicly denied the claim, calling it a baseless conspiracy theory with no factual support.`
+`GENEVA (Reuters) - The United Nations called on Monday for a humanitarian pause in the Yemeni capital of Sanaa on Tuesday to allow civilians to leave their homes, aid workers to reach them, and the wounded to get medical care. Jamie McGoldrick, U.N. humanitarian coordinator in Yemen, said in a statement that the streets of Sanaa had become  battlegrounds  and that aid workers  remain in lockdown .  Thus, I call on all parties to the conflict to urgently enable a humanitarian pause on Tuesday 5 December, between 10:00 a.m. and 16:00 p.m. to allow civilians to leave their homes and seek assistance and protection and to facilitate the movement of aid workers to ensure the continuity of life-saving programs,  he said.  McGoldrick warned the warring parties that any deliberate attacks against civilians, and against civilian and medical infrastructure, are  clear violations of international humanitarian law and may constitute war crimes . `
 
 ---
 
