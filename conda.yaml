@@ -1,21 +1,11 @@
-name: fake-news-detection
-
-conda_env: conda.yaml
-
-entry_points:
-  train:
-    parameters:
-      model: {type: str, default: "both"}         # "lr", "rf", or "both"
-      tfidf_max_features_lr: {type: int, default: 5000}
-      lr_max_iter: {type: int, default: 400}
-      tfidf_max_features_rf: {type: int, default: 7000}
-      rf_n_estimators: {type: int, default: 200}
-      rf_max_depth: {type: str, default: "None"}  # pass "None" to keep None
-    command: >
-      python src/train.py
-      --model {model}
-      --tfidf-max-features-lr {tfidf_max_features_lr}
-      --lr-max-iter {lr_max_iter}
-      --tfidf-max-features-rf {tfidf_max_features_rf}
-      --rf-n-estimators {rf_n_estimators}
-      --rf-max-depth {rf_max_depth}
+name: fake-news-detection-env
+channels: [conda-forge, defaults]
+dependencies:
+  - python=3.10
+  - pip
+  - pip:
+      - mlflow
+      - scikit-learn
+      - pandas
+      - matplotlib
+      - dvc[gdrive]    

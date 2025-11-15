@@ -231,8 +231,8 @@ dvc repro
 
 ### 3. Start MLflow server
 ```bash
-mlflow server --backend-store-uri sqlite:///mlflow.db \
-              --artifacts-destination ./mlartifacts \
+mlflow server --backend-store-uri sqlite:///mlflow.db
+              --artifacts-destination ./mlartifacts
               --host 127.0.0.1 --port 5000
 ```
 
