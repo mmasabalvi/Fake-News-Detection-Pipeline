@@ -286,8 +286,8 @@ def train_model():
         ]
     )
 
-    print(f"Setting MLflow experiment: {EXPERIMENT_NAME}", flush=True)
-    mlflow.set_experiment(EXPERIMENT_NAME)
+    #print(f"Setting MLflow experiment: {EXPERIMENT_NAME}", flush=True)
+    #mlflow.set_experiment(EXPERIMENT_NAME)
 
     results = []
 

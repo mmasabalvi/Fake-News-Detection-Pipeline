@@ -1,3 +1,4 @@
+#Run via: mlflow run . -e train --experiment-name fake-news-detection from base
 name: fake-news-detection
 
 conda_env: conda.yaml
