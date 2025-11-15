@@ -15,10 +15,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.ensemble import RandomForestClassifier
 import matplotlib.pyplot as plt
 
-# ------------------------------------------------------------
-# Config
-# ------------------------------------------------------------
-# default local path kept for backward compatibility
+
 DEFAULT_DATA_PATH = "./data/processed/clean_news.csv"
 
 MODEL_OUT = "./data/models/model.pkl"              # best text model (LR/RF)
@@ -34,9 +31,7 @@ EXPERIMENT_NAME = os.getenv("MLFLOW_EXPERIMENT_NAME", "fake-news-detection")
 TITLE_COLS = ["title", "title_clean"]
 
 
-# ------------------------------------------------------------
-# Argparse
-# ------------------------------------------------------------
+
 def _parse_args():
     p = argparse.ArgumentParser()
     p.add_argument("--model", default="both", choices=["lr", "rf", "both"])
@@ -57,9 +52,6 @@ def _parse_args():
     return p.parse_args()
 
 
-# ------------------------------------------------------------
-# Helpers
-# ------------------------------------------------------------
 def _plot_and_log_cm(y_true, y_pred, title):
     print(f"[{title}] Plotting confusion matrix...", flush=True)
     cm = confusion_matrix(y_true, y_pred)
@@ -188,9 +180,6 @@ def _load_dataframe_using_dvc_or_local(path_ref: str | None):
         return df
 
 
-# ------------------------------------------------------------
-# Main training
-# ------------------------------------------------------------
 def train_model():
     args = _parse_args()
 

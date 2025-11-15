@@ -50,9 +50,7 @@ def clean_text(text: str) -> str:
     text = _MULTI_SPACE_RE.sub(" ", text).strip()
     return text
 
-# --------------------------------------------------
-# Flask app + model loading
-# --------------------------------------------------
+
 app = Flask(__name__)
 app.secret_key = os.getenv("FLASK_SECRET_KEY", "dev-secret")
 
@@ -89,9 +87,7 @@ except Exception as e:
 
 print("====================================================\n")
 
-# --------------------------------------------------
-# Helper: choose model based on length
-# --------------------------------------------------
+
 def select_model(cleaned_text: str):
     word_count = len(cleaned_text.split())
 
@@ -102,9 +98,7 @@ def select_model(cleaned_text: str):
         print(f"Using FULL-TEXT model (words={word_count})")
         return model_full, model_full_ok, "full"
 
-# --------------------------------------------------
-# Routes
-# --------------------------------------------------
+
 @app.route("/", methods=["GET"])
 def index():
     if not (model_full_ok or model_titles_ok):
